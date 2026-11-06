@@ -3,12 +3,12 @@
 #include <tf2_eigen/tf2_eigen.hpp>
 #include <tf2_ros/transform_listener.hpp>
 #include <rclcpp_action/rclcpp_action.hpp>
-#include <moveit/utils/moveit_error_code.h>
-#include <moveit/robot_model/robot_model.h>
-#include <moveit/robot_state/robot_state.h>
-#include <moveit/robot_state/conversions.h>
-#include <moveit/robot_model_loader/robot_model_loader.h>
-#include <moveit/planning_scene_monitor/planning_scene_monitor.h>
+#include <moveit/utils/moveit_error_code.hpp>
+#include <moveit/robot_model/robot_model.hpp>
+#include <moveit/robot_state/robot_state.hpp>
+#include <moveit/robot_state/conversions.hpp>
+#include <moveit/robot_model_loader/robot_model_loader.hpp>
+#include <moveit/planning_scene_monitor/planning_scene_monitor.hpp>
 
 #include <std_msgs/msg/string.hpp>
 #include <moveit_msgs/srv/get_motion_plan.hpp>
@@ -82,9 +82,10 @@ public:
 
     void init() {
         if (urdf_string_.empty() || srdf_string_.empty()) return;
-        robot_model_loader::RobotModelLoader::Options opts;
-        opts.urdf_string_ = urdf_string_;
-        opts.srdf_string_ = srdf_string_;
+        robot_model_loader::RobotModelLoader::Options opts(
+            urdf_string_,
+            srdf_string_
+        );
         robot_model_loader_ = std::make_shared<robot_model_loader::RobotModelLoader>(shared_from_this(), opts);
         robot_model_ = robot_model_loader_->getModel();
         robot_state_ = std::make_shared<moveit::core::RobotState>(robot_model_);
@@ -275,7 +276,7 @@ public:
                 moveit_msgs::srv::GetMotionPlan::Response::SharedPtr resp = moveit_plan_future_->get();
                 moveit_plan_future_.reset();
                 if (resp->motion_plan_response.error_code.val != moveit_msgs::msg::MoveItErrorCodes::SUCCESS) {
-                    RCLCPP_ERROR(get_logger(), "Failed to plan path: %s", moveit::core::error_code_to_string(resp->motion_plan_response.error_code).c_str());
+                    RCLCPP_ERROR(get_logger(), "Failed to plan path: %s", moveit::core::errorCodeToString(resp->motion_plan_response.error_code).c_str());
                     return;
                 } else {
                     RCLCPP_INFO(get_logger(), "Received a trajectory with %zd waypoints. Converting to stable trajectory", resp->motion_plan_response.trajectory.joint_trajectory.points.size());
